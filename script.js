@@ -422,9 +422,18 @@ document.addEventListener('DOMContentLoaded', () => {
   const disponiveis = () => obterDoacoes().filter(d => !d.agendadoPor).sort((a, b) => b.urgente - a.urgente);
 
   function cartaoAlimento(d, acao, rotulo = 'Agendar Retirada') {
-    const botao = acao === 'remover'
-      ? `<button class="botao botao-contorno" data-remover="${d.id}" type="button">Remover doação</button>`
-      : `<button class="botao botao-verde" data-agendar="${d.id}" type="button">${rotulo}</button>`;
+    const nomeOng = (email) => obterUsuarios().find(x => x.email === email)?.nome || email;
+    const solicitacoes = d.solicitadaPor || [], eu = usuarioLogado()?.email;
+    let botao;
+    if (acao === 'remover') { // painel da empresa: confirmar a retirada ou remover o alimento
+      const escolha = solicitacoes.length
+        ? `<label class="pequeno">Retirada pela ONG:<select data-ong="${d.id}">${solicitacoes.map(e => `<option value="${escapar(e)}">${escapar(nomeOng(e))}</option>`).join('')}</select></label>`
+        : '<p class="pequeno">Aguardando uma ONG solicitar pelo WhatsApp.</p>';
+      botao = `${escolha}<div class="acoes-cartao"><button class="botao botao-verde" data-confirmar="${d.id}" type="button"${solicitacoes.length ? '' : ' disabled'}>Confirmar retirada</button><button class="botao botao-contorno" data-remover="${d.id}" type="button">Remover doação</button></div>`;
+    } else { // catálogo: o alimento continua disponível até a empresa confirmar
+      botao = (solicitacoes.includes(eu) ? '<p class="pequeno">⏳ Você solicitou. Aguardando a confirmação da empresa.</p>' : '')
+        + `<button class="botao botao-verde" data-agendar="${d.id}" type="button">${rotulo}</button>`;
+    }
     return `<article class="cartao cartao-alimento">
       <div class="alimento-foto"${d.foto ? ` style="background:url('${d.foto}') center/cover"` : ''}>${d.foto ? '' : (CATEGORIAS[d.categoria] || '🍽️')}
         ${d.urgente ? '<span class="selo">Urgente</span>' : ''}<span class="selo categoria">${escapar(d.categoria)}</span></div>
@@ -432,7 +441,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <p class="pequeno">${escapar(d.donoNome)} · ${escapar(d.bairro)}</p>
         <div class="alimento-meta"><span>📦 ${escapar(d.qtd)} ${escapar(d.unidade)}</span>
           <span class="${d.urgente ? 'urgente-texto' : ''}">⏰ ${escapar(d.validade)}</span></div>
-        ${d.agendadoPor ? '<p class="pequeno">✔ Retirada agendada</p>' : botao}</div></article>`;
+        ${d.agendadoPor ? `<p class="pequeno">✔ Retirada confirmada · ${escapar(nomeOng(d.agendadoPor))}</p>` : botao}</div></article>`;
   }
   const estadoVazio = (icone, titulo, texto, botao = '') => `<div class="vazio"><div class="vazio-icone" aria-hidden="true">${icone}</div><h3>${titulo}</h3><p class="pequeno">${texto}</p>${botao}</div>`;
 
@@ -570,7 +579,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const fone = apenasNumeros(dono.telefone), numero = fone.length <= 11 ? '55' + fone : fone;
     const msg = `Olá! Sou da ${u.nome} e vi no Juntos à Mesa a doação "${d.nome}" (${d.qtd} ${d.unidade}). Podemos combinar a retirada?`;
     $('zapResumo').innerHTML = `<div class="resumo-miniatura"${d.foto ? ` style="background-image:url('${d.foto}')"` : ''}>${d.foto ? '' : (CATEGORIAS[d.categoria] || '🍽️')}</div><div><strong>${escapar(d.nome)}</strong><br><span class="pequeno">${escapar(d.donoNome)}<br>📦 ${escapar(d.qtd)} ${escapar(d.unidade)} · ⏰ ${escapar(d.validade)}</span></div>`;
-    $('zapNota').innerHTML = `Ao continuar, o WhatsApp será aberto com uma mensagem pré-preenchida para <strong>${escapar(d.donoNome)}</strong>.`;
+    $('zapNota').innerHTML = `Ao continuar, o WhatsApp será aberto com uma mensagem pré-preenchida para <strong>${escapar(d.donoNome)}</strong>. O alimento continua no catálogo até a empresa confirmar a retirada.`;
     $('zapLink').href = `https://wa.me/${numero}?text=${encodeURIComponent(msg)}`;
     $('modalZap').hidden = false;
   }
@@ -578,7 +587,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('zapCancelar').addEventListener('click', fecharZap);
   $('zapLink').addEventListener('click', () => {
     const u = usuarioLogado(), doacoes = obterDoacoes(), d = doacoes.find(x => x.id === doacaoZap?.id);
-    if (d && u) { d.agendadoPor = u.email; salvar(CHAVES.doacoes, doacoes); }
+    if (d && u) { d.solicitadaPor = [...new Set([...(d.solicitadaPor || []), u.email])]; salvar(CHAVES.doacoes, doacoes); } // solicitação: o alimento continua no catálogo
     fecharZap();
     setTimeout(() => mostrarTela($('tela-ong').hidden ? 'inicio' : 'ong'), 100);
   });
@@ -596,7 +605,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const minhas = obterDoacoes().filter(d => d.donoEmail === u.email), agendadas = minhas.filter(d => d.agendadoPor);
     const totalKg = agendadas.filter(d => d.unidade === 'kg').reduce((s, d) => s + Number(d.qtd), 0);
     $('empMetricas').innerHTML = [
-      [minhas.length - agendadas.length, 'Doações ativas'], [agendadas.length, 'Agendamentos'],
+      [minhas.length - agendadas.length, 'Doações ativas'], [agendadas.length, 'Retiradas confirmadas'],
       [totalKg, 'Total doado (kg)'], [new Set(agendadas.map(d => d.agendadoPor)).size, 'ONGs atendidas']
     ].map(([n, r]) => `<div class="metrica"><dt>${r}</dt><dd>${n}</dd></div>`).join('');
     $('empLista').innerHTML = minhas.length ? minhas.map(d => cartaoAlimento(d, 'remover')).join('')
@@ -638,10 +647,21 @@ document.addEventListener('DOMContentLoaded', () => {
     renderizarPainelEmpresa();
   });
   $('empLista').addEventListener('click', async (e) => {
-    const id = e.target.dataset.remover;
-    if (id && await confirmar('Remover esta doação?')) {
-      salvar(CHAVES.doacoes, obterDoacoes().filter(d => d.id !== id));
+    const idRemover = e.target.dataset.remover, idConfirmar = e.target.dataset.confirmar;
+    if (idRemover && await confirmar('Remover esta doação?')) {
+      salvar(CHAVES.doacoes, obterDoacoes().filter(d => d.id !== idRemover));
       renderizarPainelEmpresa();
+    }
+    if (idConfirmar) { // a empresa confirma a retirada pela ONG escolhida: só agora o alimento sai do catálogo
+      const u = usuarioLogado(), doacoes = obterDoacoes(), d = doacoes.find(x => x.id === idConfirmar);
+      const escolha = document.querySelector(`[data-ong="${idConfirmar}"]`), ong = obterUsuarios().find(x => x.email === escolha?.value);
+      if (!u || !d || d.donoEmail !== u.email || !ong) return;
+      if (await confirmar(`Confirmar a retirada de "${d.nome}" pela ONG ${ong.nome}? O alimento deixará de aparecer no catálogo.`)) {
+        d.agendadoPor = ong.email;
+        salvar(CHAVES.doacoes, doacoes);
+        renderizarPainelEmpresa();
+        avisar('✔ Retirada confirmada. O alimento saiu do catálogo.');
+      }
     }
   });
 
@@ -691,7 +711,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return {
         id: 'teste' + (++contador), donoEmail: empresa.email, donoNome: empresa.nome, bairro: empresa.bairro,
         nome, qtd: entre(minimo, maximo), unidade, validade, categoria, urgente: !retirada && validade.startsWith('Hoje'),
-        agendadoPor: retirada ? escolher(ongs).email : null
+        agendadoPor: retirada ? escolher(ongs).email : null, solicitadaPor: []
       };
     };
     const doacoes = [...Array.from({ length: 4800 }, () => gerarDoacao(true)), ...Array.from({ length: 36 }, () => gerarDoacao(false))];

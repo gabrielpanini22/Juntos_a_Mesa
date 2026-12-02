@@ -410,3 +410,8 @@ input.valido { border-color: #2E9E5B; }
 .legal th, .legal td { padding: 8px 10px; border: 1px solid var(--cor-borda); text-align: left; vertical-align: top; }
 .legal thead th { background: var(--cor-bege); }
 .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Cartão da empresa: confirmar retirada e remover */
+.acoes-cartao { display: grid; gap: 8px; margin-top: auto; }
+.alimento-corpo select { margin-top: 4px; }
+.botao:disabled { opacity: .5; cursor: not-allowed; }

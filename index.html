@@ -337,7 +337,7 @@
             <tr><th scope="row">Cadastro (ONG ou Doador)</th><td>Nome da ONG ou do estabelecimento, CNPJ (14 dígitos), nome do responsável, telefone com DDD (WhatsApp), bairro/CEP, e-mail e senha</td><td>O e-mail é único por conta. O aceite dos Termos e desta Política é obrigatório.</td></tr>
             <tr><th scope="row">Login e sessão</th><td>E-mail, senha e um token de sessão simulado (JWT) com prazo de validade</td><td>A sessão expira (1 hora); depois disso é preciso entrar novamente.</td></tr>
             <tr><th scope="row">Cadastro de doações (Doador)</th><td>Nome do alimento, quantidade e unidade, categoria, data/hora de validade, marcação de urgência e foto opcional</td><td>Fotos são reduzidas antes de serem salvas.</td></tr>
-            <tr><th scope="row">Agendamento (ONG)</th><td>E-mail da ONG vinculado à doação agendada e mensagem pré-formatada para o WhatsApp (alimento, quantidade e identificação da ONG)</td><td>O dia e o horário finais são combinados na conversa pelo WhatsApp.</td></tr>
+            <tr><th scope="row">Agendamento (ONG)</th><td>E-mail da ONG vinculado à solicitação e, depois, à retirada confirmada pelo Doador, e mensagem pré-formatada para o WhatsApp (alimento, quantidade e identificação da ONG)</td><td>O dia e o horário finais são combinados na conversa pelo WhatsApp.</td></tr>
             <tr><th scope="row">Busca no mapa</th><td>Texto digitado de bairro ou CEP</td><td>Processado apenas no navegador; não usamos geolocalização do dispositivo.</td></tr>
           </tbody></table></div>
         <p class="legal-nota"><strong>O que não coletamos:</strong> não pedimos dados pessoais sensíveis (art. 5º, II, da LGPD), documentos pessoais, dados bancários, nem localização em tempo real. Não há ferramentas de analytics, publicidade ou rastreamento de comportamento.</p></article>
@@ -348,7 +348,7 @@
           <tbody>
             <tr><td>Criar e manter a conta, autenticar o acesso e direcionar ao painel do perfil correto</td><td>Execução de contrato ou de procedimentos preliminares (inc. V) e consentimento (inc. I), dado no aceite dos Termos</td></tr>
             <tr><td>Publicar doações, exibi-las às ONGs e permitir filtros e busca</td><td>Execução de contrato (inc. V)</td></tr>
-            <tr><td>Permitir que a ONG entre em contato com o Doador pelo WhatsApp e agendar a retirada</td><td>Execução de contrato (inc. V)</td></tr>
+            <tr><td>Permitir que a ONG entre em contato com o Doador pelo WhatsApp e solicitar a retirada</td><td>Execução de contrato (inc. V)</td></tr>
             <tr><td>Calcular indicadores de impacto (doações ativas, quilos doados, ONGs atendidas)</td><td>Legítimo interesse (inc. IX), com dados já existentes na plataforma</td></tr>
             <tr><td>Prevenir fraudes, duplicidade de reservas e uso indevido (por exemplo, e-mail duplicado)</td><td>Legítimo interesse (inc. IX) e proteção do crédito/segurança</td></tr>
           </tbody></table></div>
@@ -443,7 +443,7 @@
           <li>possui legitimidade para doá-lo e manterá o item reservado até o horário combinado com a ONG;</li>
           <li>manterá o telefone informado (WhatsApp) válido e responderá em tempo razoável às ONGs interessadas.</li>
         </ul>
-        <p>Doações já agendadas não podem ser removidas pelo Doador; a remoção das demais exige confirmação. Eventuais alterações após o agendamento devem ser combinadas diretamente com a ONG. A legislação brasileira de combate ao desperdício e de doação de excedentes (Lei nº 14.016/2020) incentiva a prática, mas não afasta o dever de zelo com a segurança do alimento.</p></article>
+        <p>Doações com retirada já confirmada não podem ser removidas pelo Doador; a remoção das demais exige confirmação. Eventuais alterações após o agendamento devem ser combinadas diretamente com a ONG. A legislação brasileira de combate ao desperdício e de doação de excedentes (Lei nº 14.016/2020) incentiva a prática, mas não afasta o dever de zelo com a segurança do alimento.</p></article>
 
       <article class="legal-secao" id="termos-5"><h3>5. Responsabilidades da ONG</h3>
         <ul>
@@ -455,7 +455,7 @@
         </ul></article>
 
       <article class="legal-secao" id="termos-6"><h3>6. Agendamento via WhatsApp</h3>
-        <p>Ao selecionar “Agendar retirada”, a ONG autenticada é levada ao WhatsApp do Doador com uma mensagem pré-formatada (alimento, quantidade e identificação da ONG). Ao confirmar, a doação passa ao status de retirada agendada, deixa de ser exibida às demais ONGs (evitando reservas duplicadas) e passa a compor os indicadores dos painéis. O dia e o horário definitivos são combinados na conversa entre as partes. O Juntos à Mesa não envia mensagens automáticas, não participa nem armazena a conversa e não responde por atrasos, mensagens não respondidas ou acordos feitos fora da plataforma. O uso do WhatsApp está sujeito aos termos desse serviço.</p></article>
+        <p>Ao selecionar “Agendar retirada”, a ONG autenticada é levada ao WhatsApp do Doador com uma mensagem pré-formatada (alimento, quantidade e identificação da ONG). Ao seguir para o WhatsApp, a ONG registra uma solicitação, mas a doação continua no catálogo até que o Doador confirme a retirada em seu painel (botão “Confirmar retirada”), escolhendo a ONG, caso mais de uma tenha solicitado. Só então a doação passa ao status de retirada confirmada, deixa de ser exibida às demais ONGs (evitando reservas duplicadas) e passa a compor os indicadores dos painéis. O dia e o horário definitivos são combinados na conversa entre as partes. O Juntos à Mesa não envia mensagens automáticas, não participa nem armazena a conversa e não responde por atrasos, mensagens não respondidas ou acordos feitos fora da plataforma. O uso do WhatsApp está sujeito aos termos desse serviço.</p></article>
 
       <article class="legal-secao" id="termos-7"><h3>7. Condutas proibidas</h3>
         <p>É vedado ao usuário:</p>
@@ -503,13 +503,13 @@
           <tr><th scope="row">Telefone (WhatsApp)</th><td>Permitir o contato para a retirada</td><td>ONG que agendar a doação, via WhatsApp</td><td>localStorage e WhatsApp</td></tr>
           <tr><th scope="row">Bairro / CEP</th><td>Localizar pontos de doação no mapa</td><td>Mapa e busca</td><td>localStorage</td></tr>
           <tr><th scope="row">Dados da doação e foto</th><td>Divulgar o alimento às ONGs</td><td>ONGs autenticadas e visitantes (catálogo)</td><td>localStorage</td></tr>
-          <tr><th scope="row">E-mail da ONG que agendou</th><td>Marcar a doação como agendada</td><td>Doador e ONG envolvidos</td><td>localStorage</td></tr>
+          <tr><th scope="row">E-mail da ONG que solicitou ou retirou</th><td>Registrar a solicitação e a retirada confirmada</td><td>Doador e ONG envolvidos</td><td>localStorage</td></tr>
           <tr><th scope="row">Token de sessão</th><td>Manter o login por tempo limitado</td><td>Somente o navegador</td><td>localStorage</td></tr>
         </tbody></table></div>
       <h3>Seus controles</h3>
       <ul>
         <li><strong>Corrigir ou redefinir:</strong> “Esqueci minha senha”;</li>
-        <li><strong>Apagar doações:</strong> botão “Remover doação” (exceto as já agendadas);</li>
+        <li><strong>Apagar doações:</strong> botão “Remover doação” (exceto as com retirada já confirmada);</li>
         <li><strong>Apagar tudo:</strong> limpar os dados do site no navegador ou usar “Limpar dados” no rodapé;</li>
         <li><strong>Sair:</strong> botão “Sair” encerra a sessão e remove o token.</li>
       </ul>
